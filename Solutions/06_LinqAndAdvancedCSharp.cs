@@ -73,11 +73,24 @@ public static class DynamicPredicate
 }
 public sealed class ResourceManager : IDisposable, IAsyncDisposable
 {
-    private readonly List<IDisposable> sync=new();private readonly List<IAsyncDisposable> async=new();private bool disposed;
+    private readonly List<IDisposable> sync=new();
+    private readonly List<IAsyncDisposable> async=new();
+    private bool disposed;
     public void Own(IDisposable resource){ObjectDisposedException.ThrowIf(disposed,this);sync.Add(resource);}
     public void Own(IAsyncDisposable resource){ObjectDisposedException.ThrowIf(disposed,this);async.Add(resource);}
-    public void Dispose(){if(disposed)return;disposed=true;for(int i=sync.Count-1;i>=0;i--)sync[i].Dispose();sync.Clear();}
-    public async ValueTask DisposeAsync(){if(disposed)return;disposed=true;for(int i=async.Count-1;i>=0;i--)await async[i].DisposeAsync();Dispose();async.Clear();}
+    public void Dispose()
+    {
+        if(disposed)return;disposed=true;
+        for(int i=sync.Count-1;i>=0;i--)sync[i].Dispose();
+        sync.Clear();
+    }
+    public async ValueTask DisposeAsync()
+    {
+        if(disposed)return;disposed=true;
+        for(int i=async.Count-1;i>=0;i--)await async[i].DisposeAsync();
+        for(int i=sync.Count-1;i>=0;i--)sync[i].Dispose();
+        async.Clear();sync.Clear();
+    }
 }
 public sealed class EventBus
 {
