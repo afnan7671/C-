@@ -22,8 +22,8 @@ public static class EnumerableExtensions
         foreach(var item in source){batch.Add(item);if(batch.Count==size){yield return batch;batch=new List<T>(size);}}
         if(batch.Count>0)yield return batch;
     }
-    public static IEnumerable<IGrouping<TKey,T>> DistinctGroups<T,TKey>(this IEnumerable<T> source,Func<T,TKey> key) where TKey:notnull =>
-        source.GroupBy(key).Select(g=>g.Take(1).GroupBy(key).First());
+    public static IEnumerable<T> DistinctByKey<T,TKey>(this IEnumerable<T> source,Func<T,TKey> key) where TKey:notnull =>
+        source.GroupBy(key).Select(g=>g.First());
 }
 public interface IRepository<T,TKey> where TKey:notnull { T? Get(TKey id);void Add(T entity);bool Remove(TKey id);IReadOnlyList<T> All(); }
 public sealed class InMemoryRepository<T,TKey> : IRepository<T,TKey> where TKey:notnull
