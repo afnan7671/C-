@@ -43,6 +43,7 @@ public sealed class ExpiringSessionStore<TKey,TValue> where TKey:notnull
 
 public static class CsvParserExamples
 {
-    public static string Escape(string field)=>"\""+field.Replace("\"",""""\""""")+"\"";
-    public static string FormatRow(IEnumerable<string> fields)=>string.Join(",",fields.Select(Escape));
+    // CSV fields are quoted; embedded quotes are doubled per RFC 4180 conventions.
+    public static string Escape(string field) => "\"" + field.Replace("\"", "\"\"") + "\"";
+    public static string FormatRow(IEnumerable<string> fields) => string.Join(",", fields.Select(Escape));
 }
