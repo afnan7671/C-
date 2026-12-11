@@ -15,6 +15,30 @@ A structured C# practice collection covering algorithms, data structures, object
 
 **Total: 75 problems.**
 
+## C# solution code
+
+The repository now includes C# source implementations in the `Solutions/` directory:
+
+- [Arrays and strings](./Solutions/01_ArraysAndStrings.cs)
+- [Data structures](./Solutions/02_DataStructures.cs)
+- [Algorithms and graphs](./Solutions/03_AlgorithmsAndGraphs.cs)
+- [OOP and design examples](./Solutions/04_OopAndDesign.cs)
+- [Concurrency and async patterns](./Solutions/05_Concurrency.cs)
+- [LINQ and advanced C#](./Solutions/06_LinqAndAdvancedCSharp.cs)
+- [Real-world application examples](./Solutions/07_RealWorldApplications.cs)
+- [Testing and quality examples](./Solutions/08_TestingAndQuality.cs)
+- [TCP chat server and console banking example](./Solutions/09_ChatAndConsole.cs)
+
+A .NET 8 project file is included: [CSharpPractice.csproj](./CSharpPractice.csproj).
+
+Build locally with:
+
+```bash
+dotnet build CSharpPractice.csproj
+```
+
+The source files provide reference implementations and learning examples for the problem set. A few large system-design exercises are intentionally simplified demonstrations rather than production-ready systems; read each class's limitations and extend it with validation, persistence, tests, and security controls before using it in a real application.
+
 ## Recommended workflow
 
 1. Read the problem requirements and write your own implementation before looking up approaches.
@@ -38,7 +62,7 @@ dotnet test
 
 ## Important
 
-These files contain **problem specifications**, not pre-written or tested solutions. Add your own `.cs` implementations and test cases as you solve the exercises. This keeps the repository an honest record of your hands-on work.
+The numbered topic files contain **problem specifications**. The `Solutions/` folder now contains corresponding C# reference implementations and examples. Review, run, test, and modify each implementation yourself; the code has not been compiled in this workspace because a .NET SDK is unavailable here.
 
 ## Suggested solution checklist
 
