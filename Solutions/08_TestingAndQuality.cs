@@ -12,8 +12,10 @@ public static class PropertyChecks
     public static void VerifySort(int[] input)
     {
         int[] actual=input.OrderBy(x=>x).ToArray();
-        if(!actual.SequenceEqual(input.OrderBy(x=>x)))throw new InvalidOperationException("Sort property failed.");
-        if(actual.Length!=input.Length||actual.Except(input).Any())throw new InvalidOperationException("Sort lost values.");
+        if(actual.Length!=input.Length||actual.Zip(actual.Skip(1),(a,b)=>a<=b).Any(ok=>!ok))
+            throw new InvalidOperationException("Output is not sorted.");
+        if(!input.OrderBy(x=>x).SequenceEqual(actual))
+            throw new InvalidOperationException("Output differs from the sorted input.");
     }
     public static void VerifyReversalInvolution<T>(IReadOnlyList<T> input)
     {
