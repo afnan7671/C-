@@ -103,8 +103,19 @@ public sealed class AsyncTaskScheduler : IAsyncDisposable
     private readonly CancellationTokenSource stop=new();private readonly ConcurrentDictionary<Guid,(CancellationTokenSource Cts,Task Task)> jobs=new();
     public Guid Schedule(Func<CancellationToken,Task> job,TimeSpan delay)
     {
-        var id=Guid.NewGuid();var cts=CancellationTokenSource.CreateLinkedTokenSource(stop.Token);var task=Run();jobs[id]=(cts,task);return id;
-        async Task Run(){try{await Task.Delay(delay,cts.Token);await job(cts.Token);}catch(OperationCanceledException){}finally{jobs.TryRemove(id,out _);cts.Dispose();}}
+        var id=Guid.NewGuid();
+        var cts=CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
+        var completion=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        jobs[id]=(cts,completion.Task);
+        _=Run();
+        return id;
+        async Task Run()
+        {
+            try{await Task.Delay(delay,cts.Token);await job(cts.Token);completion.TrySetResult();}
+            catch(OperationCanceledException){completion.TrySetCanceled();}
+            catch(Exception ex){completion.TrySetException(ex);}
+            finally{jobs.TryRemove(id,out _);cts.Dispose();}
+        }
     }
     public bool Cancel(Guid id){return jobs.TryGetValue(id,out var job)&&CancelOne(job.Cts);}
     private static bool CancelOne(CancellationTokenSource cts){try{cts.Cancel();return true;}catch(ObjectDisposedException){return false;}}
