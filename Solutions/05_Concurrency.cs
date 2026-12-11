@@ -54,7 +54,7 @@ public static class SimpleWebCrawler
     {
         var visited=new HashSet<Uri>();var q=new Queue<Uri>();q.Enqueue(start);
         while(q.Count>0&&visited.Count<maxPages){var uri=q.Dequeue();if(!visited.Add(uri))continue;string html;try{html=await client.GetStringAsync(uri,ct);}catch(HttpRequestException){continue;}
-            foreach(Match m in Href.Matches(html)){if(Uri.TryCreate(uri,m.Groups[1].Value,out var next)&&next.Scheme is "http" or "https"&&next.Host==start.Host&&!visited.Contains(next))q.Enqueue(next);}
+            foreach(Match m in Href.Matches(html)){if(Uri.TryCreate(uri,m.Groups[1].Value,out var next)&&(next.Scheme=="http"||next.Scheme=="https")&&next.Host==start.Host&&!visited.Contains(next))q.Enqueue(next);}
         }return visited;
     }
 }
@@ -100,12 +100,13 @@ public sealed class ExpiringCache<TKey,TValue> where TKey:notnull
 
 public sealed class AsyncTaskScheduler : IAsyncDisposable
 {
-    private readonly CancellationTokenSource stop=new();private readonly ConcurrentDictionary<Guid,Task> jobs=new();
+    private readonly CancellationTokenSource stop=new();private readonly ConcurrentDictionary<Guid,(CancellationTokenSource Cts,Task Task)> jobs=new();
     public Guid Schedule(Func<CancellationToken,Task> job,TimeSpan delay)
     {
-        var id=Guid.NewGuid();var task=Run();jobs[id]=task;return id;
-        async Task Run(){try{await Task.Delay(delay,stop.Token);await job(stop.Token);}catch(OperationCanceledException){}finally{jobs.TryRemove(id,out _);}}
+        var id=Guid.NewGuid();var cts=CancellationTokenSource.CreateLinkedTokenSource(stop.Token);var task=Run();jobs[id]=(cts,task);return id;
+        async Task Run(){try{await Task.Delay(delay,cts.Token);await job(cts.Token);}catch(OperationCanceledException){}finally{jobs.TryRemove(id,out _);cts.Dispose();}}
     }
-    public bool Cancel(Guid id){if(jobs.TryGetValue(id,out var task)){stop.Cancel();return true;}return false;}
-    public async ValueTask DisposeAsync(){stop.Cancel();try{await Task.WhenAll(jobs.Values);}catch{}stop.Dispose();}
+    public bool Cancel(Guid id){return jobs.TryGetValue(id,out var job)&&CancelOne(job.Cts);}
+    private static bool CancelOne(CancellationTokenSource cts){try{cts.Cancel();return true;}catch(ObjectDisposedException){return false;}}
+    public async ValueTask DisposeAsync(){stop.Cancel();try{await Task.WhenAll(jobs.Values.Select(x=>x.Task));}catch{}stop.Dispose();}
 }
