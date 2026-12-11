@@ -133,7 +133,7 @@ public sealed class SimpleHashMap<TKey,TValue> where TKey : notnull
     public SimpleHashMap(IEqualityComparer<TKey>? comparer = null) => this.comparer = comparer ?? EqualityComparer<TKey>.Default;
     private static List<KeyValuePair<TKey,TValue>>[] Create(int n) => Enumerable.Range(0,n).Select(_ => new List<KeyValuePair<TKey,TValue>>()).ToArray();
     private int Index(TKey key) => (comparer.GetHashCode(key) & 0x7fffffff) % buckets.Length;
-    public void Set(TKey key,TValue value) { var b=buckets[Index(key)]; int i=b.FindIndex(x=>comparer.Equals(x.Key,key)); if(i>=0)b[i]=new(key,value);else b.Add(new(key,value)); if(Count> buckets.Length*3/4) Resize(); }
+    public void Set(TKey key,TValue value) { var b=buckets[Index(key)]; int i=b.FindIndex(x=>comparer.Equals(x.Key,key)); if(i>=0)b[i]=new(key,value);else { b.Add(new(key,value)); Count++; } if(Count> buckets.Length*3/4) Resize(); }
     public int Count { get; private set; }
     public bool TryGet(TKey key,out TValue value) { foreach(var p in buckets[Index(key)]) if(comparer.Equals(p.Key,key)){value=p.Value;return true;} value=default!;return false; }
     public bool Remove(TKey key) { var b=buckets[Index(key)]; int i=b.FindIndex(x=>comparer.Equals(x.Key,key)); if(i<0)return false;b.RemoveAt(i);Count--;return true; }
