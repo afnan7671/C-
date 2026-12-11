@@ -105,13 +105,13 @@ public sealed class AsyncTaskScheduler : IAsyncDisposable
     {
         var id=Guid.NewGuid();
         var cts=CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
-        var completion=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completion=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         jobs[id]=(cts,completion.Task);
         _=Run();
         return id;
         async Task Run()
         {
-            try{await Task.Delay(delay,cts.Token);await job(cts.Token);completion.TrySetResult();}
+            try{await Task.Delay(delay,cts.Token);await job(cts.Token);completion.TrySetResult(true);}
             catch(OperationCanceledException){completion.TrySetCanceled();}
             catch(Exception ex){completion.TrySetException(ex);}
             finally{jobs.TryRemove(id,out _);cts.Dispose();}
